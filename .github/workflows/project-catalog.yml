@@ -1,0 +1,30 @@
+name: Proje Katalogu ve Denetim
+
+on:
+  push:
+    paths-ignore:
+      - "README.md"
+      - "readme.md"
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repoyu indir
+        uses: actions/checkout@v6
+
+      - name: Katalogu ve denetimi guncelle
+        run: python3 .github/scripts/update_catalog.py
+
+      - name: Degisiklik varsa commit at
+        run: |
+          git config user.name "AliOrer"
+          git config user.email "nemetosce@gmail.com"
+          git add .
+          git diff --staged --quiet || (git commit -m "Update project catalog and audit" && git push)
